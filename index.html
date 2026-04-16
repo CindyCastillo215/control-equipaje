@@ -1,172 +1,209 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Problema 3 - Aeropuerto</title>
-    <style>
-        /* Estilos equivalentes a la configuración de Tkinter */
-        body {
-            background-color: #e8eef2;
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Equipaje</title>
 
-        .container {
-            background-color: white;
-            border: 2px solid #ccc;
-            border-radius: 5px;
-            padding: 20px;
-            width: 500px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #1f2c3a, #3a6073);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #2c3e50;
+    }
 
-        h1 {
-            font-size: 16pt;
-            color: #2c3e50;
-            text-align: center;
-            margin-bottom: 15px;
-        }
+    .container {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 30px;
+        width: 420px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        animation: fadeIn 0.6s ease;
+    }
 
-        .contexto {
-            font-size: 10pt;
-            margin-bottom: 20px;
-            line-height: 1.4;
-        }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-        .inputs-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 20px;
-            max-width: 300px;
-            margin-left: auto;
-            margin-right: auto;
-        }
+    h1 {
+        text-align: center;
+        margin-bottom: 15px;
+        font-size: 20px;
+    }
 
-        .buttons-container {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+    .contexto {
+        font-size: 13px;
+        background: #f4f7fa;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
 
-        button {
-            padding: 8px 20px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            color: white;
-            font-weight: bold;
-            margin: 0 5px;
-            width: 120px;
-        }
+    .input-group {
+        margin-bottom: 15px;
+    }
 
-        .btn-calcular { background-color: #3498db; }
-        .btn-limpiar { background-color: #e74c3c; }
+    label {
+        font-size: 13px;
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
 
-        .resultados-box {
-            background-color: #f7f9fa;
-            border: 1px solid #000;
-            padding: 15px;
-            text-align: center;
-        }
+    input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        transition: 0.3s;
+    }
 
-        .resultado-valor {
-            color: blue;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-    </style>
+    input:focus {
+        border-color: #3498db;
+        outline: none;
+        box-shadow: 0 0 5px rgba(52,152,219,0.4);
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+    }
+
+    button {
+        flex: 1;
+        margin: 5px;
+        padding: 10px;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .btn-calcular { background: #3498db; }
+    .btn-limpiar { background: #e74c3c; }
+
+    .resultados {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        background: #f8f9fb;
+        text-align: center;
+    }
+
+    .resultado {
+        font-size: 15px;
+        font-weight: bold;
+        color: #2980b9;
+        margin: 10px 0;
+    }
+
+    .error {
+        color: #e74c3c;
+        font-size: 13px;
+        text-align: center;
+        margin-top: 10px;
+    }
+</style>
 </head>
+
 <body>
 
 <div class="container">
-    <h1>Problema 3: Control de Equipaje</h1>
+    <h1>Control de Equipaje</h1>
 
     <div class="contexto">
-        Se sabe que cierto porcentaje de las personas a las que se les revisa el equipaje en un aeropuerto lleva objetos cuestionables.<br><br>
-        El sistema permite calcular:<br>
-        a) La probabilidad de que una serie de 'k' personas cruce sin problemas antes de que se atrape a una con un objeto cuestionable.<br>
-        b) El número esperado de personas que pasaran antes de que se detenga a una.
+        Calcula la probabilidad de que <b>k personas</b> pasen sin incidentes antes de detectar un caso,
+        así como el número esperado de personas revisadas.
     </div>
 
-    <div class="inputs-grid">
-        <label>Probabilidad (%):</label>
-        <input type="number" id="entry_p" step="any">
-
-        <label>Personas (k):</label>
-        <input type="number" id="entry_k">
+    <div class="input-group">
+        <label>Probabilidad (%)</label>
+        <input type="number" id="entry_p" placeholder="Ejemplo: 20">
     </div>
 
-    <div class="buttons-container">
+    <div class="input-group">
+        <label>Personas (k)</label>
+        <input type="number" id="entry_k" placeholder="Ejemplo: 5">
+    </div>
+
+    <div class="buttons">
         <button class="btn-calcular" onclick="calcular()">Calcular</button>
         <button class="btn-limpiar" onclick="limpiar()">Limpiar</button>
     </div>
 
-    <div class="resultados-box">
-        <h3>Resultados</h3>
-        <p>El inciso a):</p>
-        <div id="resultado_prob" class="resultado-valor">---</div>
-        <p>El inciso b):</p>
-        <div id="resultado_esperado" class="resultado-valor">---</div>
+    <div id="mensaje_error" class="error"></div>
+
+    <div class="resultados">
+        <div>Inciso a)</div>
+        <div id="resultado_prob" class="resultado">---</div>
+
+        <div>Inciso b)</div>
+        <div id="resultado_esperado" class="resultado">---</div>
     </div>
 </div>
 
 <script>
-    function calcular() {
-        // Obtener valores de los inputs
-        const p_input = document.getElementById('entry_p').value;
-        const k_input = document.getElementById('entry_k').value;
+function calcular() {
+    const p_input = document.getElementById('entry_p').value;
+    const k_input = document.getElementById('entry_k').value;
+    const errorDiv = document.getElementById('mensaje_error');
 
-        // Validar si están vacíos
-        if (p_input === "" || k_input === "") {
-            alert("Error: Ingresa valores válidos");
-            return;
-        }
+    errorDiv.innerText = "";
 
-        const p_porcentaje = parseFloat(p_input);
-        const k = parseInt(k_input);
-
-        // Validaciones lógicas
-        if (p_porcentaje <= 0 || p_porcentaje >= 100) {
-            alert("Error: El porcentaje debe estar entre 0.1 y 99.9");
-            return;
-        }
-
-        if (k < 0) {
-            alert("Error: El número de personas no puede ser negativo");
-            return;
-        }
-
-        try {
-            // Cálculos
-            const p = p_porcentaje / 100;
-            const q = 1 - p;
-
-            const probabilidad = Math.pow(q, k) * p;
-            const esperado = 1 / p;
-
-            // Mostrar resultados
-            document.getElementById('resultado_prob').innerText = 
-                probabilidad.toFixed(6) + " (" + (probabilidad * 100).toFixed(4) + "%)";
-            
-            document.getElementById('resultado_esperado').innerText = 
-                esperado.toFixed(2) + " personas";
-
-        } catch (error) {
-            alert("Error: Ocurrió un error en el cálculo");
-        }
+    if (p_input === "" || k_input === "") {
+        errorDiv.innerText = "Por favor, completa todos los campos.";
+        return;
     }
 
-    function limpiar() {
-        document.getElementById('entry_p').value = "";
-        document.getElementById('entry_k').value = "";
-        document.getElementById('resultado_prob').innerText = "---";
-        document.getElementById('resultado_esperado').innerText = "---";
+    const p_porcentaje = parseFloat(p_input);
+    const k = parseInt(k_input);
+
+    if (p_porcentaje <= 0 || p_porcentaje >= 100) {
+        errorDiv.innerText = "La probabilidad debe estar entre 0 y 100.";
+        return;
     }
+
+    if (k < 0) {
+        errorDiv.innerText = "El número de personas no puede ser negativo.";
+        return;
+    }
+
+    const p = p_porcentaje / 100;
+    const q = 1 - p;
+
+    const probabilidad = Math.pow(q, k) * p;
+    const esperado = 1 / p;
+
+    document.getElementById('resultado_prob').innerText =
+        probabilidad.toFixed(6) + " (" + (probabilidad * 100).toFixed(4) + "%)";
+
+    document.getElementById('resultado_esperado').innerText =
+        esperado.toFixed(2) + " personas";
+}
+
+function limpiar() {
+    document.getElementById('entry_p').value = "";
+    document.getElementById('entry_k').value = "";
+    document.getElementById('resultado_prob').innerText = "---";
+    document.getElementById('resultado_esperado').innerText = "---";
+    document.getElementById('mensaje_error').innerText = "";
+}
 </script>
 
 </body>
