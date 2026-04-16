@@ -1,210 +1,533 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Control de Equipaje</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Problema 3 — Control de Equipaje</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Tokens ───────────────────────────────────────────────── */
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --surface2:  #1c2330;
+      --border:    #30363d;
+      --accent:    #58a6ff;
+      --accent2:   #3fb950;
+      --warn:      #f78166;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --mono:      'IBM Plex Mono', monospace;
+      --sans:      'Syne', sans-serif;
+    }
 
-<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-        margin: 0;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        background: linear-gradient(135deg, #1f2c3a, #3a6073);
-        height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        color: #2c3e50;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
     }
 
-    .container {
-        background: #ffffff;
-        border-radius: 12px;
-        padding: 30px;
-        width: 420px;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        animation: fadeIn 0.6s ease;
+    /* animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(88,166,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(88,166,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
     }
 
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(15px); }
-        to { opacity: 1; transform: translateY(0); }
+    /* glow orb */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -120px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, rgba(88,166,255,.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
     }
 
-    h1 {
-        text-align: center;
-        margin-bottom: 15px;
-        font-size: 20px;
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 620px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(88,166,255,.08);
+      animation: slideUp .5s cubic-bezier(.16,1,.3,1) both;
     }
 
-    .contexto {
-        font-size: 13px;
-        background: #f4f7fa;
-        padding: 10px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        line-height: 1.5;
+    @keyframes slideUp {
+      from { opacity:0; transform: translateY(28px); }
+      to   { opacity:1; transform: translateY(0); }
     }
 
-    .input-group {
-        margin-bottom: 15px;
+    /* ── Header ──────────────────────────────────────────────── */
+    .header {
+      padding: 1.5rem 2rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
     }
 
-    label {
-        font-size: 13px;
-        display: block;
-        margin-bottom: 5px;
-        font-weight: bold;
+    .header-icon {
+      font-size: 2rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 8px rgba(88,166,255,.5));
     }
 
-    input {
-        width: 100%;
-        padding: 10px;
-        border-radius: 6px;
-        border: 1px solid #ccc;
-        font-size: 14px;
-        transition: 0.3s;
+    .header-text h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+      color: var(--text);
     }
 
-    input:focus {
-        border-color: #3498db;
-        outline: none;
-        box-shadow: 0 0 5px rgba(52,152,219,0.4);
+    .header-text p {
+      font-size: .75rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: .2rem;
     }
 
-    .buttons {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 15px;
+    /* ── Body ────────────────────────────────────────────────── */
+    .body { padding: 1.75rem 2rem; }
+
+    /* Context */
+    .context-block {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      font-size: .82rem;
+      line-height: 1.65;
+      color: #c9d1d9;
+      margin-bottom: 1.5rem;
     }
 
-    button {
-        flex: 1;
-        margin: 5px;
-        padding: 10px;
-        border: none;
-        border-radius: 6px;
-        color: white;
-        font-weight: bold;
-        cursor: pointer;
-        transition: transform 0.2s, box-shadow 0.2s;
+    /* Formulas */
+    .formulas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem;
+      margin-bottom: 1.75rem;
     }
 
-    button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    .formula-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      transition: border-color .2s;
+    }
+    .formula-card:hover { border-color: var(--accent); }
+
+    .formula-label {
+      font-size: .65rem;
+      font-family: var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: .5rem;
     }
 
-    .btn-calcular { background: #3498db; }
-    .btn-limpiar { background: #e74c3c; }
-
-    .resultados {
-        margin-top: 20px;
-        padding: 15px;
-        border-radius: 8px;
-        background: #f8f9fb;
-        text-align: center;
+    .formula-eq {
+      font-family: var(--mono);
+      font-size: .82rem;
+      color: var(--accent);
     }
 
-    .resultado {
-        font-size: 15px;
-        font-weight: bold;
-        color: #2980b9;
-        margin: 10px 0;
+    .formula-desc {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: .45rem;
+      line-height: 1.5;
     }
 
-    .error {
-        color: #e74c3c;
-        font-size: 13px;
-        text-align: center;
-        margin-top: 10px;
+    /* Inputs */
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
     }
-</style>
+
+    .field label {
+      display: block;
+      font-size: .72rem;
+      font-family: var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: .45rem;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .65rem .85rem;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(88,166,255,.15);
+    }
+    .field input::placeholder { color: #484f58; }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      flex: 1;
+      padding: .7rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-family: var(--sans);
+      font-size: .85rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .04em;
+      transition: transform .12s, box-shadow .2s, opacity .2s;
+    }
+    .btn:active { transform: scale(.97); }
+
+    .btn-calc {
+      background: var(--accent);
+      color: #0d1117;
+    }
+    .btn-calc:hover {
+      box-shadow: 0 0 20px rgba(88,166,255,.4);
+    }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-clear:hover {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    /* Results */
+    .results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem;
+    }
+
+    .result-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .3s;
+    }
+
+    .result-card.filled { border-color: var(--accent2); }
+    .result-card.filled::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top left, rgba(63,185,80,.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .result-label {
+      font-size: .65rem;
+      font-family: var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: .5rem;
+    }
+
+    .result-sub {
+      font-size: .7rem;
+      color: #8b949e;
+      margin-bottom: .6rem;
+      line-height: 1.4;
+    }
+
+    .result-value {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--accent2);
+      min-height: 1.4em;
+      transition: opacity .3s;
+    }
+
+    .result-value.placeholder { color: #484f58; font-size: .85rem; }
+
+    /* Footer bar */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: .7rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+
+    .footer span {
+      font-family: var(--mono);
+      font-size: .65rem;
+      color: #484f58;
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #484f58;
+      display: inline-block;
+      margin-right: .4rem;
+      transition: background .3s;
+    }
+    .status-dot.active { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+
+    /* tooltip variable legend */
+    .var-legend {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: .5rem;
+    }
+
+    .var-badge {
+      font-family: var(--mono);
+      font-size: .68rem;
+      color: var(--muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: .15rem .5rem;
+    }
+
+    .var-badge span { color: var(--accent); }
+
+    /* shake animation for error */
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake { animation: shake .35s ease; }
+
+    /* pulse on result */
+    @keyframes popIn {
+      0%   { transform: scale(.85); opacity:0; }
+      60%  { transform: scale(1.06); }
+      100% { transform: scale(1);  opacity:1; }
+    }
+    .pop { animation: popIn .3s cubic-bezier(.16,1,.3,1) both; }
+
+    @media (max-width: 480px) {
+      .formulas, .inputs, .results { grid-template-columns: 1fr; }
+      .body { padding: 1.25rem; }
+      .header { padding: 1.25rem; }
+    }
+  </style>
 </head>
-
 <body>
 
-<div class="container">
-    <h1>Control de Equipaje</h1>
+<div class="card" id="card">
 
-    <div class="contexto">
-        Calcula la probabilidad de que <b>k personas</b> pasen sin incidentes antes de detectar un caso,
-        así como el número esperado de personas revisadas.
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon">✈️</div>
+    <div class="header-text">
+      <h1>Problema 3 — Control de Equipaje</h1>
+      <p>Distribución Geométrica · Probabilidad Discreta</p>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="body">
+
+    <!-- Contexto (texto exacto del original) -->
+    <div class="context-block">
+      Se sabe que cierto porcentaje de las personas a las que se les revisa el equipaje en un aeropuerto lleva objetos cuestionables.<br><br>
+      El sistema permite calcular:<br>
+      &nbsp;&nbsp;<strong>a)</strong> La probabilidad de que una serie de <em>k</em> personas cruce sin problemas antes de que se atrape a una con un objeto cuestionable.<br>
+      &nbsp;&nbsp;<strong>b)</strong> El número esperado de personas que pasarán antes de que se detenga a una.
     </div>
 
-    <div class="input-group">
+    <!-- Fórmulas -->
+    <div class="formulas">
+      <div class="formula-card">
+        <div class="formula-label">Inciso a) — Fórmula</div>
+        <div class="formula-eq">P(X = k) = q<sup>k</sup> · p</div>
+        <div class="var-legend" style="margin-top:.55rem;">
+          <span class="var-badge"><span>p</span> = prob. éxito</span>
+          <span class="var-badge"><span>q</span> = 1 − p</span>
+          <span class="var-badge"><span>k</span> = personas previas</span>
+        </div>
+        <div class="formula-desc">Probabilidad de que exactamente <em>k</em> personas crucen sin problemas <em>antes</em> de que la siguiente sea detenida.</div>
+      </div>
+      <div class="formula-card">
+        <div class="formula-label">Inciso b) — Fórmula</div>
+        <div class="formula-eq">E[X] = 1 / p</div>
+        <div class="var-legend" style="margin-top:.55rem;">
+          <span class="var-badge"><span>p</span> = prob. detección</span>
+        </div>
+        <div class="formula-desc">Valor esperado de la distribución geométrica: número promedio de revisiones hasta encontrar un objeto cuestionable.</div>
+      </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="inputs">
+      <div class="field">
         <label>Probabilidad (%)</label>
-        <input type="number" id="entry_p" placeholder="Ejemplo: 20">
-    </div>
-
-    <div class="input-group">
+        <input type="number" id="entry_p" placeholder="ej. 30" step="any" min="0.1" max="99.9" />
+      </div>
+      <div class="field">
         <label>Personas (k)</label>
-        <input type="number" id="entry_k" placeholder="Ejemplo: 5">
+        <input type="number" id="entry_k" placeholder="ej. 5" min="0" />
+      </div>
     </div>
 
-    <div class="buttons">
-        <button class="btn-calcular" onclick="calcular()">Calcular</button>
-        <button class="btn-limpiar" onclick="limpiar()">Limpiar</button>
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn btn-calc" onclick="calcular()">Calcular</button>
+      <button class="btn btn-clear" onclick="limpiar()">Limpiar</button>
     </div>
 
-    <div id="mensaje_error" class="error"></div>
-
-    <div class="resultados">
-        <div>Inciso a)</div>
-        <div id="resultado_prob" class="resultado">---</div>
-
-        <div>Inciso b)</div>
-        <div id="resultado_esperado" class="resultado">---</div>
+    <!-- Results -->
+    <div class="results">
+      <div class="result-card" id="card_a">
+        <div class="result-label">Inciso a)</div>
+        <div class="result-sub">P(X = k): probabilidad de que k personas crucen sin problemas</div>
+        <div class="result-value placeholder" id="res_prob">—</div>
+      </div>
+      <div class="result-card" id="card_b">
+        <div class="result-label">Inciso b)</div>
+        <div class="result-sub">E[X]: número esperado de personas antes de una detención</div>
+        <div class="result-value placeholder" id="res_esp">—</div>
+      </div>
     </div>
-</div>
+
+  </div><!-- /body -->
+
+  <!-- Footer -->
+  <div class="footer">
+    <span><span class="status-dot" id="dot"></span><span id="status-txt">Esperando datos…</span></span>
+    <span>Distribución Geométrica</span>
+  </div>
+
+</div><!-- /card -->
 
 <script>
-function calcular() {
-    const p_input = document.getElementById('entry_p').value;
-    const k_input = document.getElementById('entry_k').value;
-    const errorDiv = document.getElementById('mensaje_error');
+  function calcular() {
+    const pRaw = document.getElementById('entry_p').value;
+    const kRaw = document.getElementById('entry_k').value;
 
-    errorDiv.innerText = "";
-
-    if (p_input === "" || k_input === "") {
-        errorDiv.innerText = "Por favor, completa todos los campos.";
-        return;
+    if (pRaw === '' || kRaw === '') {
+      shakeCard();
+      setStatus('Ingresa ambos valores.', false);
+      return;
     }
 
-    const p_porcentaje = parseFloat(p_input);
-    const k = parseInt(k_input);
+    const pPorc = parseFloat(pRaw);
+    const k     = parseInt(kRaw);
 
-    if (p_porcentaje <= 0 || p_porcentaje >= 100) {
-        errorDiv.innerText = "La probabilidad debe estar entre 0 y 100.";
-        return;
+    if (pPorc <= 0 || pPorc >= 100) {
+      shakeCard();
+      setStatus('El porcentaje debe estar entre 0.1 y 99.9.', false);
+      return;
+    }
+    if (k < 0 || isNaN(k)) {
+      shakeCard();
+      setStatus('k no puede ser negativo.', false);
+      return;
     }
 
-    if (k < 0) {
-        errorDiv.innerText = "El número de personas no puede ser negativo.";
-        return;
-    }
+    const p   = pPorc / 100;
+    const q   = 1 - p;
+    const prob = Math.pow(q, k) * p;
+    const esp  = 1 / p;
 
-    const p = p_porcentaje / 100;
-    const q = 1 - p;
+    // Show results with pop animation
+    const elProb = document.getElementById('res_prob');
+    const elEsp  = document.getElementById('res_esp');
 
-    const probabilidad = Math.pow(q, k) * p;
-    const esperado = 1 / p;
+    elProb.classList.remove('pop', 'placeholder');
+    elEsp.classList.remove('pop', 'placeholder');
+    void elProb.offsetWidth; // reflow
+    void elEsp.offsetWidth;
 
-    document.getElementById('resultado_prob').innerText =
-        probabilidad.toFixed(6) + " (" + (probabilidad * 100).toFixed(4) + "%)";
+    elProb.textContent = prob.toFixed(6) + '  (' + (prob * 100).toFixed(4) + '%)';
+    elEsp.textContent  = esp.toFixed(2) + ' personas';
 
-    document.getElementById('resultado_esperado').innerText =
-        esperado.toFixed(2) + " personas";
-}
+    elProb.classList.add('pop');
+    elEsp.classList.add('pop');
 
-function limpiar() {
-    document.getElementById('entry_p').value = "";
-    document.getElementById('entry_k').value = "";
-    document.getElementById('resultado_prob').innerText = "---";
-    document.getElementById('resultado_esperado').innerText = "---";
-    document.getElementById('mensaje_error').innerText = "";
-}
+    document.getElementById('card_a').classList.add('filled');
+    document.getElementById('card_b').classList.add('filled');
+    document.getElementById('dot').classList.add('active');
+    setStatus('Cálculo completado.', true);
+  }
+
+  function limpiar() {
+    document.getElementById('entry_p').value = '';
+    document.getElementById('entry_k').value = '';
+
+    const elProb = document.getElementById('res_prob');
+    const elEsp  = document.getElementById('res_esp');
+    elProb.textContent = '—';
+    elEsp.textContent  = '—';
+    elProb.className   = 'result-value placeholder';
+    elEsp.className    = 'result-value placeholder';
+
+    document.getElementById('card_a').classList.remove('filled');
+    document.getElementById('card_b').classList.remove('filled');
+    document.getElementById('dot').classList.remove('active');
+    setStatus('Esperando datos…', false);
+  }
+
+  function shakeCard() {
+    const c = document.getElementById('card');
+    c.classList.remove('shake');
+    void c.offsetWidth;
+    c.classList.add('shake');
+  }
+
+  function setStatus(msg, ok) {
+    document.getElementById('status-txt').textContent = msg;
+  }
 </script>
-
 </body>
 </html>
