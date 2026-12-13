@@ -1,16 +1,16 @@
 # Simulador de Distribución Geométrica — Control de Equipaje
 
-Aplicación web interactiva que modela revisiones de equipaje en un aeropuerto mediante la **distribución geométrica**. Permite calcular la probabilidad de que una secuencia de pasajeros pase sin incidentes antes de la primera detección y estimar el valor esperado de revisiones previas.
+Aplicación web interactiva que modela revisiones de equipaje en un aeropuerto mediante la distribución geométrica. Permite calcular la probabilidad de que una secuencia de pasajeros pase sin incidentes antes de la primera detección y estimar el valor esperado de revisiones previas.
 
 > **Demo en vivo:** (https://cindycastillo215.github.io/simulador-distribucion-geometrica/)
 
 ## Modelo Matemático
 
-Sea $X$ la variable aleatoria discreta que representa el número de personas que cruzan sin incidentes **antes** de detectar un objeto cuestionable, con probabilidad constante de detección $p \in (0, 1)$ y complemento $q = 1 - p$:
+Sea $X$ la variable aleatoria discreta que representa el número de personas que cruzan sin incidentes antes de detectar un objeto cuestionable, con probabilidad constante de detección $p \in (0, 1)$ y complemento $q = 1 - p$:
 
-* **Probabilidad puntual:**
+* **Probabilidad Puntual**
   $$P(X = k) = q^{k} \cdot p, \quad k \in \lbrace 0, 1, 2, \dots \rbrace$$
-* **Valor esperado:**
+* **Valor Esperado**
   $$E[X] = \frac{1 - p}{p}$$
 
 ## Funcionalidades
