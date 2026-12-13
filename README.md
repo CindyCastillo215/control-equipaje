@@ -4,7 +4,7 @@ Aplicación web interactiva que modela revisiones de equipaje en un aeropuerto m
 
 ## Modelo Matemático
 
-Sea $X$ la variable aleatoria discreta que representa el número de personas que cruzan sin incidentes **antes** de detectar un objeto cuestionable, con probabilidad constante de detección $p \in (0, 1)$ y complemento $q = 1 - p$:
+Sea $X$ la variable aleatoria discreta que representa el número de personas que cruzan sin incidentes antes de detectar un objeto cuestionable, con probabilidad constante de detección $p \in (0, 1)$ y complemento $q = 1 - p$:
 
 * **Probabilidad puntual:**
   $$P(X = k) = q^{k} \cdot p, \quad k \in \{0, 1, 2, \dots\}$$
